@@ -1,5 +1,8 @@
 package com.example.tracker.ui.main
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.widget.Toast
 import androidx.annotation.DrawableRes
 import androidx.compose.animation.AnimatedVisibility
@@ -15,6 +18,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -80,6 +84,7 @@ fun MainRoute(
     onRequireAuth: () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
 
 
     LifecycleResumeEffect(Unit) {
@@ -99,6 +104,12 @@ fun MainRoute(
         onAddExpense = viewModel::addExpense,
         onOpenExpense = { onOpenExpense(it.id) },
         onShare = { onShareSummary(viewModel.summaryText()) },
+        onCopyReport = {
+            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            clipboard.setPrimaryClip(
+                ClipData.newPlainText("expense-report", viewModel.reportJson())
+            )
+        },
         onLogout = viewModel::logout,
         onAskAi = viewModel::askAi
     )
@@ -112,6 +123,7 @@ fun MainScreen(
     onAddExpense: (String, String) -> String?,
     onOpenExpense: (Expense) -> Unit,
     onShare: () -> Unit,
+    onCopyReport: () -> Unit,
     onLogout: () -> Unit,
     onAskAi: (String) -> Unit
 ) {
@@ -286,6 +298,21 @@ fun MainScreen(
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
+            TextButton(
+                onClick = {
+                    onCopyReport()
+                    toast("Report copied — paste it in the Flutter app")
+                },
+                contentPadding = PaddingValues(horizontal = 6.dp, vertical = 0.dp)
+            ) {
+                Text(
+                    text = "Copy report",
+                    color = AppColors.Indigo500,
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold
+                )
+            }
+            Spacer(modifier = Modifier.width(8.dp))
             Text(
                 text = if (state.expenses.size == 1) "1 item" else "${state.expenses.size} items",
                 color = AppColors.Slate400,

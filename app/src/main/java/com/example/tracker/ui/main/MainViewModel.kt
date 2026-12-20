@@ -12,6 +12,7 @@ import com.example.tracker.data.Expense
 import com.example.tracker.data.SessionPrefs
 import com.example.expensetracker.domain.AiCommand
 import com.example.tracker.domain.BudgetService
+import com.example.tracker.domain.ReportJson
 import com.example.tracker.ui.common.money
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -244,6 +245,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         }
     }
 
+    fun reportJson(): String {
+        val s = _state.value
+        return ReportJson.build(
+            username = s.username,
+            budget = s.budget,
+            totalSpent = s.totalSpent,
+            remaining = s.remaining,
+            expenses = s.expenses.map { it.title to it.amount }
+        )
+    }
 
     private suspend fun resolveUserId(username: String): Int {
         if (userId != 0) return userId
