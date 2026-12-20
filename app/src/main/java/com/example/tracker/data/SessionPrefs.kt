@@ -1,8 +1,9 @@
 package com.example.tracker.data
 
 import android.content.Context
+import com.example.tracker.domain.SessionStore
 
-class SessionPrefs(context: Context) {
+class SessionPrefs(context: Context) : SessionStore {
 
     private val prefs = context.getSharedPreferences(NAME, Context.MODE_PRIVATE)
 
@@ -24,11 +25,30 @@ class SessionPrefs(context: Context) {
         prefs.edit().putInt(KEY_USER_ID, userId).apply()
     }
 
-    fun budgetFor(username: String = this.username): Double =
+    override fun budgetFor(username: String): Double =
         prefs.getString(budgetKey(username), null)?.toDoubleOrNull() ?: 0.0
 
-    fun saveBudget(value: Double) {
+    fun budgetFor(): Double = budgetFor(username)
+
+    override fun saveBudget(value: Double) {
         prefs.edit().putString(budgetKey(username), value.toString()).apply()
+    }
+
+    fun aiHistory(limit: Int = MAX_HISTORY): List<String> =
+        prefs.getString(KEY_AI_HISTORY, null)
+            ?.split(SEPARATOR)
+            ?.filter { it.isNotBlank() }
+            ?.takeLast(limit)
+            .orEmpty()
+
+    fun addAiMessage(message: String) {
+        val updated = (aiHistory() + message.trim().replace(SEPARATOR, " "))
+            .takeLast(MAX_HISTORY)
+        prefs.edit().putString(KEY_AI_HISTORY, updated.joinToString(SEPARATOR)).apply()
+    }
+
+    fun clearAiHistory() {
+        prefs.edit().remove(KEY_AI_HISTORY).apply()
     }
 
     fun clearSession() {
@@ -46,5 +66,8 @@ class SessionPrefs(context: Context) {
         const val KEY_LOGGED_IN = "is_logged_in"
         const val KEY_USER = "logged_user"
         const val KEY_USER_ID = "logged_user_id"
+        const val KEY_AI_HISTORY = "ai_history"
+        const val SEPARATOR = "\n---\n"
+        const val MAX_HISTORY = 8
     }
 }

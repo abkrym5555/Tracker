@@ -99,7 +99,8 @@ fun MainRoute(
         onAddExpense = viewModel::addExpense,
         onOpenExpense = { onOpenExpense(it.id) },
         onShare = { onShareSummary(viewModel.summaryText()) },
-        onLogout = viewModel::logout
+        onLogout = viewModel::logout,
+        onAskAi = viewModel::askAi
     )
 }
 
@@ -111,7 +112,8 @@ fun MainScreen(
     onAddExpense: (String, String) -> String?,
     onOpenExpense: (Expense) -> Unit,
     onShare: () -> Unit,
-    onLogout: () -> Unit
+    onLogout: () -> Unit,
+    onAskAi: (String) -> Unit
 ) {
     val context = LocalContext.current
     val keyboard = LocalSoftwareKeyboardController.current
@@ -120,6 +122,7 @@ fun MainScreen(
     var budgetInput by rememberSaveable { mutableStateOf("") }
     var expenseTitle by rememberSaveable { mutableStateOf(initialExpenseTitle) }
     var expenseAmount by rememberSaveable { mutableStateOf("") }
+    var aiInput by rememberSaveable { mutableStateOf("") }
     var showLogoutDialog by rememberSaveable { mutableStateOf(false) }
 
     val toast: (String) -> Unit = { message ->
@@ -135,7 +138,6 @@ fun MainScreen(
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 20.dp, vertical = 12.dp)
     ) {
-        // ===== الهيدر =====
         Box(
             modifier = Modifier
                 .size(42.dp)
@@ -252,6 +254,21 @@ fun MainScreen(
                     focusManager.clearFocus()
                     keyboard?.hide()
                 }
+            }
+        )
+
+
+        Spacer(Modifier.height(14.dp))
+        AiCard(
+            input = aiInput,
+            onInputChange = { aiInput = it },
+            busy = state.aiBusy,
+            reply = state.aiReply,
+            onSubmit = {
+                onAskAi(aiInput)
+                aiInput = ""
+                focusManager.clearFocus()
+                keyboard?.hide()
             }
         )
 
@@ -544,6 +561,95 @@ private fun QuickAddCard(
                 )
                 Spacer(Modifier.width(6.dp))
                 Text("Add Transaction", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun AiCard(
+    input: String,
+    onInputChange: (String) -> Unit,
+    busy: Boolean,
+    reply: String,
+    onSubmit: () -> Unit
+) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color.White),
+        border = BorderStroke(1.dp, AppColors.CardStroke),
+        elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "AI Assistant",
+                color = AppColors.Slate900,
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Bold
+            )
+
+            Text(
+                text = "Try: \"I spent 80 on grocery\" or \"set my budget to 2000\"",
+                modifier = Modifier.padding(top = 4.dp),
+                color = AppColors.Slate400,
+                fontSize = 11.sp
+            )
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                AppTextField(
+                    value = input,
+                    onValueChange = onInputChange,
+                    placeholder = "Ask the assistant...",
+                    modifier = Modifier.weight(1f),
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Text,
+                        capitalization = KeyboardCapitalization.Sentences
+                    )
+                )
+                Spacer(Modifier.width(10.dp))
+                Button(
+                    onClick = onSubmit,
+                    enabled = !busy && input.isNotBlank(),
+                    modifier = Modifier
+                        .width(84.dp)
+                        .height(50.dp),
+                    shape = RoundedCornerShape(12.dp),
+                    colors = ButtonDefaults.buttonColors(
+                        containerColor = AppColors.PurpleButton,
+                        contentColor = Color.White,
+                        disabledContainerColor = AppColors.PurpleButton.copy(alpha = 0.45f),
+                        disabledContentColor = Color.White
+                    ),
+                    elevation = ButtonDefaults.buttonElevation(defaultElevation = 0.dp)
+                ) {
+                    if (busy) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            color = Color.White,
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text("Send", fontSize = 14.sp, fontWeight = FontWeight.Bold)
+                    }
+                }
+            }
+
+            if (reply.isNotBlank()) {
+                Text(
+                    text = reply,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(top = 10.dp),
+                    color = AppColors.Slate500,
+                    fontSize = 13.sp
+                )
             }
         }
     }
