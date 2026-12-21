@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/expense.dart';
 
-/// Lab 08 — StatelessWidget + استقبال البيانات بالـ constructor (Lab 09).
+
 class DetailScreen extends StatelessWidget {
   const DetailScreen({super.key, required this.expense});
 
@@ -40,7 +40,7 @@ class DetailScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 16),
-            // Lab 09 — Navigator.pop
+            
             ElevatedButton.icon(
               onPressed: () => Navigator.pop(context),
               icon: const Icon(Icons.arrow_back),
