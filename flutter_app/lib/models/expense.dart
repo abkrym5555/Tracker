@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-
 class Expense {
   const Expense(this.title, this.amount);
 
