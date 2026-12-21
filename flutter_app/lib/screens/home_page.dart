@@ -24,7 +24,7 @@ class _HomePageState extends State<HomePage> {
     super.dispose();
   }
 
-  /// Lab 09 — fluttertoast
+ 
   void _showToast(String message) {
     Fluttertoast.showToast(
       msg: message,
@@ -34,7 +34,7 @@ class _HomePageState extends State<HomePage> {
     );
   }
 
-  /// Lab 09 — Clipboard: بياخد التقرير اللي اتنسخ من تطبيق الأندرويد.
+
   Future<void> _pasteReport() async {
     final ClipboardData? data = await Clipboard.getData(Clipboard.kTextPlain);
     final String? raw = data?.text?.trim();
@@ -57,7 +57,7 @@ class _HomePageState extends State<HomePage> {
     }
   }
 
-  /// Lab 08 — setState يعيد بناء الواجهة بعد تغيير الحالة.
+  
   void _deleteExpense(Expense expense) {
     final Report? report = _report;
     if (report == null) return;
@@ -68,7 +68,7 @@ class _HomePageState extends State<HomePage> {
     _showToast('Deleted ${expense.title}');
   }
 
-  /// Lab 09 — Navigator.push
+ 
   void _openDetail(Expense expense) {
     Navigator.push(
       context,
@@ -145,7 +145,7 @@ class _HomePageState extends State<HomePage> {
       return const Center(child: Text('No matching expenses'));
     }
 
-    // Lab 09 — ListView.builder (lazy)
+   
     return ListView.builder(
       itemCount: items.length,
       itemBuilder: (BuildContext context, int index) {
