@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-/// مصروف واحد — نفس حقول Expense في تطبيق الأندرويد.
+
 class Expense {
   const Expense(this.title, this.amount);
 
@@ -10,7 +10,7 @@ class Expense {
   String get formatted => '\$${amount.toStringAsFixed(2)}';
 }
 
-/// التقرير اللي تطبيق الأندرويد بينسخه على الحافظة (ReportJson.kt).
+
 class Report {
   const Report({
     required this.username,
@@ -26,8 +26,7 @@ class Report {
   final double remaining;
   final List<Expense> expenses;
 
-  /// Lab 08/09 — تحليل الـ JSON اللي جاي من الحافظة.
-  /// بيرمي [FormatException] لو النص مش تقرير صالح.
+ 
   static Report fromJson(String raw) {
     final dynamic decoded = jsonDecode(raw);
     if (decoded is! Map<String, dynamic>) {
@@ -56,7 +55,7 @@ class Report {
     );
   }
 
-  /// نسخة بدون مصروف معيّن — بعد الحذف بنعيد حساب الإجمالي والباقي.
+ 
   Report withoutExpense(Expense expense) {
     final List<Expense> updated = List<Expense>.of(expenses)..remove(expense);
     final double spent = updated.fold<double>(
